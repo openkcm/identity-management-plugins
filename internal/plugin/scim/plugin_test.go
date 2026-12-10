@@ -429,3 +429,88 @@ func TestNewPlugin(t *testing.T) {
 	p := setupTest(t, "", "", "")
 	assert.NotNil(t, p)
 }
+
+func TestValidateSCIMHost(t *testing.T) {
+	suffixes := []string{"idp.example.com", "idp2.example.com"}
+
+	tests := []struct {
+		name    string
+		host    string
+		wantErr bool
+	}{
+		{"valid primary suffix", "https://tenant.idp.example.com", false},
+		{"valid secondary suffix", "https://other-tenant.idp2.example.com", false},
+		{"http scheme rejected", "http://tenant.idp.example.com", true},
+		{"no scheme rejected", "tenant.idp.example.com", true},
+		{"unknown domain rejected", "https://attacker.example.com", true},
+		{"internal IP rejected", "https://10.0.0.1", true},
+		{"localhost rejected", "https://localhost", true},
+		{"empty suffixes list", "https://tenant.idp.example.com", false},
+		{"suffix squatting rejected", "https://idp.example.com.evil.com", true},
+		{"suffix prefix bypass rejected", "https://evilidp.example.com", true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := suffixes
+			if tt.name == "empty suffixes list" {
+				s = nil
+			}
+
+			err := plugin.ValidateSCIMHost(tt.host, s)
+			if tt.wantErr {
+				assert.Error(t, err)
+			} else {
+				assert.NoError(t, err)
+			}
+		})
+	}
+}
+
+func TestExtractAuthContext(t *testing.T) {
+	const baseHost = "https://base.idp.example.com"
+
+	const hostField = "scim_host"
+
+	const basePath = "/scim/v2"
+
+	suffixes := []string{"idp.example.com"}
+
+	tests := []struct {
+		name        string
+		authContext map[string]string
+		wantHost    string
+	}{
+		{
+			name:        "valid host from auth context",
+			authContext: map[string]string{hostField: "https://tenant.idp.example.com"},
+			wantHost:    "https://tenant.idp.example.com/scim/v2",
+		},
+		{
+			name:        "invalid host falls back to base host",
+			authContext: map[string]string{hostField: "https://attacker.example.com"},
+			wantHost:    baseHost,
+		},
+		{
+			name:        "http scheme rejected falls back to base host",
+			authContext: map[string]string{hostField: "http://tenant.idp.example.com"},
+			wantHost:    baseHost,
+		},
+		{
+			name:        "empty host field uses base host",
+			authContext: map[string]string{},
+			wantHost:    baseHost,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := plugin.NewPlugin(buildInfo)
+			p.SetAuthContextParams(baseHost, hostField, basePath, suffixes)
+
+			host, _ := p.ExtractAuthContext(tt.authContext)
+
+			assert.Equal(t, tt.wantHost, host)
+		})
+	}
+}

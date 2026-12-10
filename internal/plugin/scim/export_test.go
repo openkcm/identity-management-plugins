@@ -10,6 +10,23 @@ import (
 	"github.com/openkcm/identity-management-plugins/pkg/clients/scim"
 )
 
+// ValidateSCIMHost exports the unexported validateSCIMHost for testing.
+var ValidateSCIMHost = validateSCIMHost
+
+// ExtractAuthContext exports the unexported extractAuthContext for testing.
+func (p *Plugin) ExtractAuthContext(authContextData map[string]string) (string, map[string]string) {
+	return p.extractAuthContext(authContextData)
+}
+
+// SetAuthContextParams configures the plugin's AuthContext params for testing.
+func (p *Plugin) SetAuthContextParams(baseHost, hostField, basePath string, hostSuffixes []string) {
+	p.logger = getLogger()
+	p.params.BaseHost = baseHost
+	p.params.AuthContext.HostField = hostField
+	p.params.AuthContext.BasePath = basePath
+	p.params.AuthContext.HostSuffixes = hostSuffixes
+}
+
 func getLogger() hclog.Logger {
 	return hclog.New(&hclog.LoggerOptions{Level: hclog.Error})
 }
