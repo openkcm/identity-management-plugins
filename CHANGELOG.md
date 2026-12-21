@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0 (2026-12-14)
+
+## What's Changed
+* fix(deps): bump actions/create-github-app-token from 3.3.0 to 3.4.0 in the actions-group group across 1 directory by @dependabot[bot] in https://github.com/openkcm/identity-management-plugins/pull/140
+* fix(deps): bump the gomod-group group across 1 directory with 2 updates by @dependabot[bot] in https://github.com/openkcm/identity-management-plugins/pull/141
+* chore: add CODEOWNERS file by @bkieling in https://github.com/openkcm/identity-management-plugins/pull/143
+* fix(deps): bump the gomod-group group across 1 directory with 2 updates by @dependabot[bot] in https://github.com/openkcm/identity-management-plugins/pull/144
+* security: validate SCIM host against allowlist (HASI2026375-4890) by @petersbingham in https://github.com/openkcm/identity-management-plugins/pull/142
+* feat: add SCIM 429 retry, backoff and OTEL metrics via commonhttp by @niazkhansap in https://github.com/openkcm/identity-management-plugins/pull/139
+
+
+**Full Changelog**: https://github.com/openkcm/identity-management-plugins/compare/v0.6.2...v0.7.0
+
 ## 0.6.2 (2026-11-17)
 
 ## What's Changed
